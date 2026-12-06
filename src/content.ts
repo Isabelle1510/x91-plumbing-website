@@ -57,6 +57,12 @@ export const SERVICES = [
   },
 ];
 
+// Hourly rates shown near the top of the page and in the FAQ answer.
+export const PRICES = {
+  emergency: "€120",
+  planned: "€60",
+};
+
 export const TRUST_POINTS = [
   "Rapid response",
   "Upfront pricing",
@@ -99,7 +105,7 @@ export const FAQS = [
   {
     question: "How much will it cost?",
     answer:
-      "Planned maintenance works cost €60 per hour. Emergency call-outs cost €120 per hour. There may be additional costs for parts and materials. We will provide a quote before we start any work.",
+      `Planned maintenance works cost ${PRICES.planned} per hour. Emergency call-outs cost ${PRICES.emergency} per hour. There may be additional costs for parts and materials. We will provide a quote before we start any work.`,
   },
 ];
 
@@ -145,7 +151,7 @@ export function structuredData() {
           closes: "23:59",
         },
       ],
-      priceRange: "€60–€120 per hour",
+      priceRange: `${PRICES.planned}–${PRICES.emergency} per hour`,
       currenciesAccepted: "EUR",
       hasOfferCatalog: {
         "@type": "OfferCatalog",

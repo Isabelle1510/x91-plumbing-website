@@ -1,14 +1,52 @@
+import { useEffect, useRef, useState } from "react";
 import {
   AREAS,
   FAQS,
   GOOGLE_REVIEWS_URL,
   PHONE_DISPLAY,
   PHONE_LINK,
+  PRICES,
   SERVICES,
   TRUST_POINTS,
 } from "./content";
 
+// Keep in step with the phone breakpoint in index.css.
+const PHONE_MEDIA_QUERY = "(max-width: 720px)";
+
 export default function App() {
+  // On phones the floating call bar is the only call button and is always shown.
+  // On bigger screens it appears once the main call button has scrolled out of
+  // view, so the two never sit on top of each other.
+  const heroCallRef = useRef<HTMLAnchorElement>(null);
+  const [heroCallHidden, setHeroCallHidden] = useState(false);
+  const [isPhone, setIsPhone] = useState(false);
+
+  useEffect(() => {
+    const phoneQuery = window.matchMedia(PHONE_MEDIA_QUERY);
+    const updatePhone = () => setIsPhone(phoneQuery.matches);
+    updatePhone();
+    phoneQuery.addEventListener("change", updatePhone);
+
+    const button = heroCallRef.current;
+    let observer: IntersectionObserver | undefined;
+    if (!button || !("IntersectionObserver" in window)) {
+      setHeroCallHidden(true);
+    } else {
+      observer = new IntersectionObserver(([entry]) => {
+        setHeroCallHidden(
+          !entry.isIntersecting && entry.boundingClientRect.top < 0
+        );
+      });
+      observer.observe(button);
+    }
+    return () => {
+      phoneQuery.removeEventListener("change", updatePhone);
+      observer?.disconnect();
+    };
+  }, []);
+
+  const showStickyCall = isPhone || heroCallHidden;
+
   return (
     <div className="page">
 
@@ -27,17 +65,23 @@ export default function App() {
         </nav>
 
         <div className="hero-content">
-          <p className="eyebrow">
-            Available 24/7 • Emergency &amp; general plumbing
-          </p>
+          <p className="eyebrow">Open 24/7 • Waterford &amp; nearby towns</p>
           <h1>24/7 Emergency Plumber in Waterford</h1>
           <p className="hero-subtitle">
-            Burst pipe? Leak? No hot water? Get a local 24/7 emergency plumber
-            in Waterford on site fast, day or night. We also handle general
-            plumbing jobs like toilet replacements and bathroom upgrades.
+            Burst pipe, leak or no hot water? A local plumber at your door, day
+            or night.
+            <span className="hero-subtitle-more">
+              {" "}
+              We also handle general plumbing jobs like toilet replacements and
+              bathroom upgrades.
+            </span>
           </p>
           <div className="hero-cta">
-            <a className="btn btn-primary" href={`tel:${PHONE_LINK}`}>
+            <a
+              className="btn btn-primary"
+              href={`tel:${PHONE_LINK}`}
+              ref={heroCallRef}
+            >
               Call Now: {PHONE_DISPLAY}
             </a>
           </div>
@@ -52,6 +96,16 @@ export default function App() {
             <div>
               <p className="response-title">Typical response</p>
               <p className="response-time">Within 60 minutes</p>
+            </div>
+            <div className="price-list">
+              <p className="response-title">Upfront prices</p>
+              <p>
+                <strong>{PRICES.emergency}/hour</strong> emergency call-outs
+              </p>
+              <p>
+                <strong>{PRICES.planned}/hour</strong> planned work
+              </p>
+              <p className="price-note">Parts extra. Quote before we start.</p>
             </div>
           </div>
         </div>
@@ -209,8 +263,14 @@ export default function App() {
         </div>
       </footer>
 
-      <a className="sticky-call" href={`tel:${PHONE_LINK}`}>
-        Call Now • 24/7 Emergency
+      <a
+        className={`sticky-call${showStickyCall ? " is-visible" : ""}`}
+        href={`tel:${PHONE_LINK}`}
+        aria-hidden={!showStickyCall}
+        tabIndex={showStickyCall ? undefined : -1}
+      >
+        <span className="sticky-call-label">Call Now • 24/7 Emergency</span>
+        <span className="sticky-call-number">Call now: {PHONE_DISPLAY}</span>
       </a>
     </div>
   );

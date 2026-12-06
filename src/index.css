@@ -57,11 +57,19 @@ a {
   align-items: center;
 }
 
+.brand {
+  background: white;
+  border-radius: 0.75rem;
+  padding: 0.4rem 0.6rem;
+  box-shadow: 0 6px 18px rgba(8, 51, 68, 0.25);
+}
+
 .brand img {
   max-width: 100px;
   height: auto;
   display: block;
 }
+
 
 .nav-links {
   display: flex;
@@ -145,17 +153,30 @@ a {
   white-space: nowrap;
 }
 
+.price-list p {
+  margin: 0.15rem 0;
+}
+
+.price-list .response-title {
+  margin-bottom: 0.25rem;
+}
+
+.price-note {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
 .response-card {
   margin-top: 1.5rem;
   background: rgba(255, 255, 255, 0.12);
   border-radius: 1rem;
   padding: 1.25rem 1.5rem;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 1.5rem;
   flex-wrap: wrap;
-  max-width: 490px;
+  max-width: 560px;
 }
 
 .response-title {
@@ -441,6 +462,26 @@ select {
   border-radius: 999px;
   font-weight: 700;
   box-shadow: 0 16px 30px rgba(249, 115, 22, 0.3);
+  opacity: 0;
+  transform: translateY(1rem);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.sticky-call-number {
+  display: none;
+}
+
+.sticky-call.is-visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticky-call {
+    transition: none;
+  }
 }
 
 @media (max-width: 720px) {
@@ -451,12 +492,40 @@ select {
     white-space: normal;
   }
   .nav-links {
-    width: 100%;
-    justify-content: space-between;
+    display: none;
+  }
+
+  .hero-cta {
+    display: none;
+  }
+
+  .sticky-call-label {
+    display: none;
+  }
+
+  .sticky-call-number {
+    display: inline;
   }
 
   .nav {
-    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero {
+    padding-bottom: 2.5rem;
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+    line-height: 1.2;
+  }
+
+  .hero-subtitle-more {
+    display: none;
+  }
+
+  .footer {
+    padding-bottom: 6rem;
   }
 
   .sticky-call {
