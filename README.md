@@ -5,9 +5,14 @@ Live at https://x91plumbing.ie (hosted on GitHub Pages).
 
 ## Making changes
 
-- Page text, services, areas and FAQs: `src/App.tsx`
-- Search/social tags and structured data: `index.html`
+- Services, areas, FAQs, phone number and profile links: `src/content.ts`
+- Page layout and other text: `src/App.tsx`
+- Search and social sharing tags: `index.html`
 - Images, favicon, robots.txt, sitemap and custom domain (`CNAME`): `public/`
+
+The build writes the page as plain HTML (`scripts/prerender.mjs`) and adds Google's business
+details and FAQ data from `src/content.ts`, so they always match what is on the page.
+When the page changes, update `<lastmod>` in `public/sitemap.xml`.
 
 Every push to `main` rebuilds and republishes the site automatically (see `.github/workflows/deploy.yml`).
 
@@ -20,5 +25,6 @@ npm run dev
 
 ## Google reviews
 
-Paste the Google Business Profile reviews link into `GOOGLE_REVIEWS_URL` at the top of `src/App.tsx`.
+Paste the Google Business Profile reviews link into `GOOGLE_REVIEWS_URL` in `src/content.ts`,
+and add the profile's own link to `PROFILE_LINKS`.
 While it is empty, the reviews section is hidden.
