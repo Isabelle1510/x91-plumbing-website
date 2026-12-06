@@ -256,6 +256,11 @@ main {
   color: #0f172a;
 }
 
+.card p {
+  margin-top: 0.5rem;
+  color: #475569;
+}
+
 .highlight {
   background: #e2f6f4;
 }

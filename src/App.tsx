@@ -1,63 +1,12 @@
-// Paste the client's Google reviews link here (from their Google Business Profile).
-// While it is empty, the reviews section and its menu link stay hidden.
-const GOOGLE_REVIEWS_URL = "";
-
-const SERVICES = [
-  "Burst pipe repairs",
-  "24/7 emergency call-outs",
-  "Leak detection and fixes",
-  "Boiler and hot water faults",
-  "Blocked drains and toilets",
-  "Toilet replacements and repairs",
-  "Bathroom and kitchen plumbing",
-  "General plumbing maintenance",
-];
-
-const TRUST_POINTS = [
-  "Rapid response",
-  "Upfront pricing",
-  "Emergency call-out specialist",
-];
-
-const AREAS = [
-  "Waterford City",
-  "Tramore",
-  "Dungarvan",
-  "Dunmore East",
-  "Ferrybank",
-  "Passage East",
-  "Portlaw",
-  "Kilmacthomas",
-  "Mullinavat"
-];
-
-const FAQS = [
-  {
-    question: "How fast can you get to me in Waterford?",
-    answer:
-      "We aim to reach most Waterford locations within 60 minutes, depending on traffic and call volume.",
-  },
-  {
-    question: "Do you offer 24/7 emergency plumbing call-outs?",
-    answer:
-      "Yes. We provide 24/7 emergency plumbing across Waterford and nearby towns, including nights and weekends.",
-  },
-  {
-    question: "Do you handle general plumbing work too?",
-    answer:
-      "Yes. Alongside emergency call-outs, we take on general plumbing like toilet replacements, repairs, and maintenance.",
-  },
-  {
-    question: "What emergency issues do you cover?",
-    answer:
-      "Burst pipes, leaks, blocked toilets and drains, boiler faults, and loss of hot water. If you have an issue that is not listed, please call us and we will do our best to help.",
-  },
-  {
-    question: "How much will it cost?",
-    answer:
-      "Planned maintenance works cost €60 per hour. Emergency call-outs cost €120 per hour. There may be additional costs for parts and materials. We will provide a quote before we start any work.",
-  },
-];
+import {
+  AREAS,
+  FAQS,
+  GOOGLE_REVIEWS_URL,
+  PHONE_DISPLAY,
+  PHONE_LINK,
+  SERVICES,
+  TRUST_POINTS,
+} from "./content";
 
 export default function App() {
   return (
@@ -66,7 +15,7 @@ export default function App() {
       <header className="hero" id="top">
         <nav className="nav">
           <span className="brand" aria-label="X91 Plumbing">
-            <img src="/logo.png" alt="X91 Plumbing logo" />
+            <img src="/logo.png" alt="X91 Plumbing logo" width="622" height="390" />
           </span>
           <div className="nav-links">
             <a href="#services">Services</a>
@@ -81,15 +30,15 @@ export default function App() {
           <p className="eyebrow">
             Available 24/7 • Emergency &amp; general plumbing
           </p>
-          <h1>X91 Plumbing | Waterford</h1>
+          <h1>24/7 Emergency Plumber in Waterford</h1>
           <p className="hero-subtitle">
             Burst pipe? Leak? No hot water? Get a local 24/7 emergency plumber
             in Waterford on site fast, day or night. We also handle general
             plumbing jobs like toilet replacements and bathroom upgrades.
           </p>
           <div className="hero-cta">
-            <a className="btn btn-primary" href="tel:+353874260555">
-              Call Now: +353 87 426 0555
+            <a className="btn btn-primary" href={`tel:${PHONE_LINK}`}>
+              Call Now: {PHONE_DISPLAY}
             </a>
           </div>
           <div className="hero-trust">
@@ -123,8 +72,9 @@ export default function App() {
           </div>
           <div className="grid service-grid">
             {SERVICES.map((service) => (
-              <div key={service} className="card">
-                <h3>{service}</h3>
+              <div key={service.title} className="card">
+                <h3>{service.title}</h3>
+                <p>{service.description}</p>
               </div>
             ))}
           </div>
@@ -147,8 +97,8 @@ export default function App() {
           </div>
           <p className="areas-summary">
             Service areas include Waterford City, Tramore, Dungarvan, Dunmore
-            East, Ferrybank, Passage East, Portlaw, and Kilmacthomas, plus nearby
-            villages.
+            East, Ferrybank, Passage East, Portlaw, Kilmacthomas and Mullinavat,
+            plus nearby villages.
           </p>
         </section>
 
@@ -235,7 +185,7 @@ export default function App() {
             <div className="contact-card">
               <h3>Call us 24/7</h3>
               <p className="contact-phone">
-                <a href="tel:+353874260555">+353 87 426 0555</a>
+                <a href={`tel:${PHONE_LINK}`}>{PHONE_DISPLAY}</a>
               </p>
               <div className="contact-details">
                 <p>Service area: Waterford &amp; surrounding towns</p>
@@ -249,16 +199,17 @@ export default function App() {
 
       <footer className="footer">
         <div>
-          <p>X91 Plumbing • Waterford Emergency Plumber • 24/7 Call-Outs</p>
+          <p>X91 Plumbing • Emergency &amp; General Plumber • Waterford</p>
           <p>
-            Call <a href="tel:+353874260555">+353 87 426 0555</a> • Serving
-            Waterford City and surrounding towns
+            Call <a href={`tel:${PHONE_LINK}`}>{PHONE_DISPLAY}</a> • Open 24
+            hours, 7 days
           </p>
+          <p>Serving Waterford City and surrounding towns, County Waterford</p>
           <p>© {new Date().getFullYear()} X91 Plumbing</p>
         </div>
       </footer>
 
-      <a className="sticky-call" href="tel:+353874260555">
+      <a className="sticky-call" href={`tel:${PHONE_LINK}`}>
         Call Now • 24/7 Emergency
       </a>
     </div>
