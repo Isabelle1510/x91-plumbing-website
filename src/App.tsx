@@ -10,26 +10,42 @@ import {
   TRUST_POINTS,
 } from "./content";
 
+// Keep in step with the phone breakpoint in index.css.
+const PHONE_MEDIA_QUERY = "(max-width: 720px)";
+
 export default function App() {
-  // The floating call bar only appears once the main call button has scrolled
-  // out of view, so the two never sit on top of each other.
+  // On phones the floating call bar is the only call button and is always shown.
+  // On bigger screens it appears once the main call button has scrolled out of
+  // view, so the two never sit on top of each other.
   const heroCallRef = useRef<HTMLAnchorElement>(null);
-  const [showStickyCall, setShowStickyCall] = useState(false);
+  const [heroCallHidden, setHeroCallHidden] = useState(false);
+  const [isPhone, setIsPhone] = useState(false);
 
   useEffect(() => {
+    const phoneQuery = window.matchMedia(PHONE_MEDIA_QUERY);
+    const updatePhone = () => setIsPhone(phoneQuery.matches);
+    updatePhone();
+    phoneQuery.addEventListener("change", updatePhone);
+
     const button = heroCallRef.current;
+    let observer: IntersectionObserver | undefined;
     if (!button || !("IntersectionObserver" in window)) {
-      setShowStickyCall(true);
-      return;
+      setHeroCallHidden(true);
+    } else {
+      observer = new IntersectionObserver(([entry]) => {
+        setHeroCallHidden(
+          !entry.isIntersecting && entry.boundingClientRect.top < 0
+        );
+      });
+      observer.observe(button);
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      setShowStickyCall(
-        !entry.isIntersecting && entry.boundingClientRect.top < 0
-      );
-    });
-    observer.observe(button);
-    return () => observer.disconnect();
+    return () => {
+      phoneQuery.removeEventListener("change", updatePhone);
+      observer?.disconnect();
+    };
   }, []);
+
+  const showStickyCall = isPhone || heroCallHidden;
 
   return (
     <div className="page">
@@ -46,19 +62,6 @@ export default function App() {
             <a href="#faqs">FAQs</a>
             <a href="#contact">Contact</a>
           </div>
-          <a
-            className="nav-call"
-            href={`tel:${PHONE_LINK}`}
-            aria-label={`Call X91 Plumbing on ${PHONE_DISPLAY}`}
-          >
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"
-              />
-            </svg>
-            Call
-          </a>
         </nav>
 
         <div className="hero-content">
@@ -266,7 +269,8 @@ export default function App() {
         aria-hidden={!showStickyCall}
         tabIndex={showStickyCall ? undefined : -1}
       >
-        Call Now • 24/7 Emergency
+        <span className="sticky-call-label">Call Now • 24/7 Emergency</span>
+        <span className="sticky-call-number">Call now: {PHONE_DISPLAY}</span>
       </a>
     </div>
   );
