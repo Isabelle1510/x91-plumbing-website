@@ -1,14 +1,36 @@
+import { useEffect, useRef, useState } from "react";
 import {
   AREAS,
   FAQS,
   GOOGLE_REVIEWS_URL,
   PHONE_DISPLAY,
   PHONE_LINK,
+  PRICES,
   SERVICES,
   TRUST_POINTS,
 } from "./content";
 
 export default function App() {
+  // The floating call bar only appears once the main call button has scrolled
+  // out of view, so the two never sit on top of each other.
+  const heroCallRef = useRef<HTMLAnchorElement>(null);
+  const [showStickyCall, setShowStickyCall] = useState(false);
+
+  useEffect(() => {
+    const button = heroCallRef.current;
+    if (!button || !("IntersectionObserver" in window)) {
+      setShowStickyCall(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      setShowStickyCall(
+        !entry.isIntersecting && entry.boundingClientRect.top < 0
+      );
+    });
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div className="page">
 
@@ -24,20 +46,39 @@ export default function App() {
             <a href="#faqs">FAQs</a>
             <a href="#contact">Contact</a>
           </div>
+          <a
+            className="nav-call"
+            href={`tel:${PHONE_LINK}`}
+            aria-label={`Call X91 Plumbing on ${PHONE_DISPLAY}`}
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"
+              />
+            </svg>
+            Call
+          </a>
         </nav>
 
         <div className="hero-content">
-          <p className="eyebrow">
-            Available 24/7 • Emergency &amp; general plumbing
-          </p>
+          <p className="eyebrow">Open 24/7 • Waterford &amp; nearby towns</p>
           <h1>24/7 Emergency Plumber in Waterford</h1>
           <p className="hero-subtitle">
-            Burst pipe? Leak? No hot water? Get a local 24/7 emergency plumber
-            in Waterford on site fast, day or night. We also handle general
-            plumbing jobs like toilet replacements and bathroom upgrades.
+            Burst pipe, leak or no hot water? A local plumber at your door, day
+            or night.
+            <span className="hero-subtitle-more">
+              {" "}
+              We also handle general plumbing jobs like toilet replacements and
+              bathroom upgrades.
+            </span>
           </p>
           <div className="hero-cta">
-            <a className="btn btn-primary" href={`tel:${PHONE_LINK}`}>
+            <a
+              className="btn btn-primary"
+              href={`tel:${PHONE_LINK}`}
+              ref={heroCallRef}
+            >
               Call Now: {PHONE_DISPLAY}
             </a>
           </div>
@@ -52,6 +93,16 @@ export default function App() {
             <div>
               <p className="response-title">Typical response</p>
               <p className="response-time">Within 60 minutes</p>
+            </div>
+            <div className="price-list">
+              <p className="response-title">Upfront prices</p>
+              <p>
+                <strong>{PRICES.emergency}/hour</strong> emergency call-outs
+              </p>
+              <p>
+                <strong>{PRICES.planned}/hour</strong> planned work
+              </p>
+              <p className="price-note">Parts extra. Quote before we start.</p>
             </div>
           </div>
         </div>
@@ -209,7 +260,12 @@ export default function App() {
         </div>
       </footer>
 
-      <a className="sticky-call" href={`tel:${PHONE_LINK}`}>
+      <a
+        className={`sticky-call${showStickyCall ? " is-visible" : ""}`}
+        href={`tel:${PHONE_LINK}`}
+        aria-hidden={!showStickyCall}
+        tabIndex={showStickyCall ? undefined : -1}
+      >
         Call Now • 24/7 Emergency
       </a>
     </div>
